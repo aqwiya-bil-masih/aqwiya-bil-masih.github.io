@@ -261,6 +261,7 @@ const RM4=['modein shokry','mr rebhy','mr semsem','om mena gerges'];
 if(!S.seed4){const ids=S.servants.filter(x=>RM4.includes((x.name||'').trim().toLowerCase())).map(x=>x.id);S.servants=S.servants.filter(x=>!ids.includes(x.id));Object.values(S.satt||{}).forEach(r=>ids.forEach(i=>delete r[i]));Object.values(S.plan||{}).forEach(p=>{for(const k in p)if(ids.includes(p[k]))delete p[k]});S.seed4=true;localStorage.setItem(K,JSON.stringify(S))}
 if(!S.seed5){const nm=n=>S.servants.find(x=>(x.name||'').trim().toLowerCase()===n.toLowerCase());let f=nm('Father Enyanous');if(f){if(!f.phone)f.phone='';if(!f.role)f.role='أمين الخدمة العام'}else S.servants.unshift({id:'seed5_0',name:'Father Enyanous',phone:'',role:'أمين الخدمة العام'});f=nm('Mr Hakeem');if(f&&!f.role)f.role='أمين خدمة';S.seed5=true;localStorage.setItem(K,JSON.stringify(S))}
 if(!S.seed6){const f=S.servants.find(x=>(x.name||'').trim().toLowerCase()==='om mena');if(f&&!f.role)f.role='أمينة خدمة';S.seed6=true;localStorage.setItem(K,JSON.stringify(S))}
+if(!S.seed7){const AN={"miss raheel": "مس راحيل", "mr syiam fouz": "مستر صيام", "mr hakeem": "مستر حكيم", "nermeen nasser": "نيرمين ناصر", "om george syiam fouz": "ميس أم جورج", "om mena": "أم مينا", "om shenouda": "أم شنودة", "amaal": "أمل", "amged sabry": "أمجد صبري", "andrew rashed": "أندرو راشد", "erianous elkomos": "إريانوس القمص", "farag": "فرج", "hanna samier": "حنا سمير", "mamty": "أم بيشوي مهاود", "marina saleem": "مارينا سليم", "marlen saleem": "مارلين سليم", "martina allam": "مارتينا علام", "peter emad": "بيتر عماد", "remonda fathy": "ريموندا فتحي", "romany hanna": "روماني حنا", "sheko atef": "شيكو عاطف", "tena samy": "تينا سامي", "3m batah": "مستر بطاح", "cap thomas": "كابتن توماس", "father enyanous": "أبونا أنيانوس"};S.servants.forEach(x=>{const a=AN[(x.name||'').trim().toLowerCase()];if(a)x.name=a});S.planOld=S.plan;S.plan={};const P7=[["حنا سمير", "مس راحيل", "مستر صيام", "مستر حكيم", "نيرمين ناصر", "", "", "ميس أم جورج", "أم مينا", "أم شنودة", "أمل", "أمجد صبري"], ["بيتر عماد", "أندرو راشد", "إريانوس القمص", "فرج", "حنا سمير", "أم بيشوي مهاود", "", "مارينا سليم", "مارلين سليم", "مارتينا علام", "ريموندا فتحي", "روماني حنا"], ["أم بيشوي مهاود", "بيتر عماد", "شيكو عاطف", "تينا سامي", "مستر بطاح", "", "كابتن توماس", "مس راحيل", "مستر صيام", "مستر حكيم", "نيرمين ناصر", "ميس أم جورج"], ["مستر صيام", "أم مينا", "أم شنودة", "أمل", "أمجد صبري", "", "", "أندرو راشد", "إريانوس القمص", "فرج", "حنا سمير", "أم بيشوي مهاود"]],D7=["2026-12-06", "2026-12-13", "2026-12-20", "2026-12-27"];P7.forEach((col,d)=>{const o={};col.forEach((n,i)=>{const s=n&&S.servants.find(x=>x.name===n);if(s)o[i]=s.id});S.plan[D7[d]]=o});S.seed7=true;localStorage.setItem(K,JSON.stringify(S))}
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2200)}
@@ -331,7 +332,7 @@ function shareWeek(i){const w=SERIES.weeks[i];const t=`*${w.icon} ${w.name}* - $
  location.href='https://wa.me/?text='+encodeURIComponent(t)}
 function program(){
  setTitle('برنامج الاجتماع');
- $('#app').innerHTML=`<div class="card"><b>كل أحد الساعة ٤ م</b> (حوالي ساعة ونص)</div><div class="card">`+PROGRAM.map(p=>`<div class="tl"><b>${p[0]}</b><div><b style="color:#222;min-width:0">${p[1]}</b><div class="sm">${p[2]}</div></div></div>`).join('')+`</div>
+ $('#app').innerHTML=`<div class="card"><b>كل أحد الساعة ٤ م</b> (حوالي ساعة ونص)<div class="sm" style="margin-top:6px">⚠️ مواعيد الفقرات دي تقديرية لحد ما البشو يبعت المواعيد الفعلية.</div></div><div class="card">`+PROGRAM.map(p=>`<div class="tl"><b>${p[0]}</b><div><b style="color:#222;min-width:0">${p[1]}</b><div class="sm">${p[2]}</div></div></div>`).join('')+`</div>
  <div class="card"><h3>نصايح لكل الاجتماعات</h3><ul><li>كلام قليل وصور كبيرة وصوت واضح.</li><li>كل واحد له دور، وكل واحد بنقوله اسمه.</li><li>الألعاب كلها بتتعمل وإحنا قاعدين، وكل واحد حسب قدرته.</li><li>نشجع ونصفق لكل محاولة.</li><li>خادم مع كل مخدوم محتاج مساعدة.</li></ul></div>`;
 }
 function games(){
@@ -393,7 +394,8 @@ function hymns(){
 }
 function addH(){const n=$('#hn').value.trim();if(!n){toast('اكتب اسم الترنيمة');return}S.hymns.push({n,l:$('#hl').value.trim()});save();toast('اتضافت ✅');hymns()}
 function delH(i){S.hymns.splice(i,1);save();hymns()}
-const SLOTS=['استقبال وترحيب','صلاة الافتتاح','ترنيمة','لعبة الافتتاح','القصة والعظة','نشاط وفقرة حلوة','ضيافة وهدايا','صلاة الختام','تصوير وتوثيق','مساعدة المخدومين (كراسي/حمّام)'];
+const SLOTS=['العظة (الواعظ)','الصلاة','الترانيم','الألعاب (١)','الألعاب (٢)','مراجعة على أمثال المسيح','مراجعة على معجزات المسيح','فقرة حوار مفتوح','فقرة أسئلة','فقرة طقسية','لعبة سؤال جوه بالونة','فقرات ترفيهية حلوة'];
+const SLOTD=['قصة قصيرة بجمل بسيطة وصور كبيرة وتكرار الآية بحركة','صلاة قصيرة بصوت واحد وببطء','ترنيمة أو اتنين بحركات بسيطة','لعبة جماعية وإحنا قاعدين','لعبة جماعية وإحنا قاعدين','مرة واحدة في السلسلة (أسبوع ١٣/١٢)','مرة واحدة في السلسلة (أسبوع ٢٠/١٢)','سؤال سهل والكل يرد بكلمة أو إشارة','أسئلة قصيرة وأي إجابة مقبولة','المحتوى تحدده الخدمة وأبونا','بالونة فيها أسئلة والمخدومين يفرقعوها ويجاوبوا','موسيقى وتصفيق أو مفاجأة صغيرة'];
 let sTab='plan',sDate=null;
 function allSundays(){const o=[];const d=new Date('2026-12-06T00:00:00');for(let i=0;i<52;i++){o.push(fmt(d));d.setDate(d.getDate()+7)}return o}
 function sdates(){const a=allSundays();const n=fmt(nextSunday());return a.filter(x=>x>=fmt(new Date(Date.now()-3*864e5)))}
@@ -414,7 +416,7 @@ function servants(){
   h+=chips();const pl=S.plan[sDate]||{};const wk=SERIES.weeks.find(w=>w.date===sDate);
   h+=`<div class="card"><b>${dayLabel(sDate)}</b>${wk?` - ${wk.icon} ${wk.name}`:''}</div>`;
   if(!S.servants.length)h+='<div class="card">ضيف الخدام الأول من تبويب «الخدام».</div>';
-  else h+=SLOTS.map((s,i)=>`<div class="card"><label>${s}</label><select onchange="setPlan('${i}',this.value)"><option value="">-- اختار خادم --</option>${S.servants.map(x=>`<option value="${x.id}" ${pl[i]===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>`).join('')+'<button class="btn gray" onclick="sharePlan()">📤 ابعت التوزيع واتساب</button>';
+  else h+=SLOTS.map((s,i)=>`<div class="card"><label>${s}</label><div class="sm">${SLOTD[i]}</div><select onchange="setPlan('${i}',this.value)"><option value="">-- اختار خادم --</option>${S.servants.map(x=>`<option value="${x.id}" ${pl[i]===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>`).join('')+'<button class="btn gray" onclick="sharePlan()">📤 ابعت التوزيع واتساب</button>';
  }
  $('#app').innerHTML=h;
 }
