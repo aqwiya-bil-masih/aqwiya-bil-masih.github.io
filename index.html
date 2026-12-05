@@ -267,6 +267,7 @@ if(!S.seed9){const OD={'2026-12-06':'ميس مارلين','2026-12-13':'مستر
 if(!S.seed10){S.servants.forEach(x=>{const n=(x.name||'').trim();if(n==='حنا سمير')x.name='مستر حنا سمير';if(n==='بيتر عماد')x.name='مستر بيتر عماد'});S.seed10=true;localStorage.setItem(K,JSON.stringify(S))}
 if(!S.seed11){['مستر شكيم','مستر تادرس','ميس أم ديفيد'].forEach((n,i)=>{if(!S.servants.some(x=>(x.name||'').trim()===n))S.servants.push({id:'seed11_'+i,name:n,phone:'',role:''})});const fid=n=>{const f=S.servants.find(x=>(x.name||'').trim()===n);return f?f.id:''};const P11={1:'مستر شكيم',2:'ميس أم ديفيد',9:'مستر إريانوس',10:'ميس أم جورج',3:'مستر تادرس',4:'مستر فرج',12:'مستر حكيم'};S.plan['2026-12-06']=S.plan['2026-12-06']||{};const d11=S.plan['2026-12-06'];delete d11[7];for(const k in P11){const id=fid(P11[k]);if(id)d11[k]=id}S.seed11=true;localStorage.setItem(K,JSON.stringify(S))}
 if(!S.seed12){const fid=n=>{const f=S.servants.find(x=>(x.name||'').trim()===n);return f?f.id:''};const P12={1:'مستر إريانوس',2:'ميس أم ديفيد',5:'ميس أم بيشوي مهاود',7:'مستر صيام',0:'مستر بيتر عماد',9:'مستر حنا سمير',10:'ميس مارينا',3:'ميس نيرمين ناصر',4:'ميس أمل',12:'مستر شكيم'};S.plan['2026-12-13']=S.plan['2026-12-13']||{};const d12=S.plan['2026-12-13'];delete d12[6];for(const k in P12){const id=fid(P12[k]);if(id)d12[k]=id}S.seed12=true;localStorage.setItem(K,JSON.stringify(S))}
+if(!S.seed13){const fid=n=>{const f=S.servants.find(x=>(x.name||'').trim()===n);return f?f.id:''};S.planB=S.planB||{};const g=fid('ميس أم جورج');if(g){S.planB['2026-12-13']=S.planB['2026-12-13']||{};S.planB['2026-12-13'][7]=g}S.seed13=true;localStorage.setItem(K,JSON.stringify(S))}
 const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2200)}
@@ -423,13 +424,14 @@ function servants(){
   h+=chips();const pl=S.plan[sDate]||{};const wk=SERIES.weeks.find(w=>w.date===sDate);
   h+=`<div class="card"><b>${dayLabel(sDate)}</b>${wk?` - ${wk.icon} ${wk.name}`:''}</div>`;
   if(!S.servants.length)h+='<div class="card">ضيف الخدام الأول من تبويب «الخدام».</div>';
-  else h+=ORDER.map(i=>[SLOTS[i],i]).map(([s,i])=>`<div class="card"><label>${s}</label><div class="sm">${SLOTD[i]||SLOTM[i]||''}</div><select onchange="setPlan('${i}',this.value)"><option value="">-- اختار خادم --</option>${S.servants.map(x=>`<option value="${x.id}" ${pl[i]===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>`).join('')+'<button class="btn gray" onclick="sharePlan()">📤 ابعت التوزيع واتساب</button>';
+  else{const pb=(S.planB||{})[sDate]||{};h+=ORDER.map(i=>[SLOTS[i],i]).map(([s,i])=>`<div class="card"><label>${s}</label><div class="sm">${SLOTD[i]||SLOTM[i]||''}</div><select onchange="setPlan('${i}',this.value)"><option value="">-- اختار خادم --</option>${S.servants.map(x=>`<option value="${x.id}" ${pl[i]===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><select onchange="setPlanB('${i}',this.value)"><option value="">-- خادم إضافي (اختياري) --</option>${S.servants.map(x=>`<option value="${x.id}" ${pb[i]===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>`).join('')+'<button class="btn gray" onclick="sharePlan()">📤 ابعت التوزيع واتساب</button>'}
  }
  $('#app').innerHTML=h;
 }
 function stog(id){const r=S.satt[sDate]=S.satt[sDate]||{};r[id]=r[id]==='p'?'a':r[id]==='a'?undefined:'p';if(!r[id])delete r[id];save();render()}
 function setPlan(i,v){const p=S.plan[sDate]=S.plan[sDate]||{};if(v)p[i]=v;else delete p[i];save()}
-function sharePlan(){const pl=S.plan[sDate]||{};let t=`*توزيع فقرات ${dayLabel(sDate)} - الأقوياء بالمسيح*\n`;ORDER.forEach(i=>{const s=SLOTS[i];const x=S.servants.find(y=>y.id===pl[i]);t+=`\n${s}: ${x?x.name:'-'}`});location.href='https://wa.me/?text='+encodeURIComponent(t)}
+function setPlanB(i,v){S.planB=S.planB||{};const p=S.planB[sDate]=S.planB[sDate]||{};if(v)p[i]=v;else delete p[i];save()}
+function sharePlan(){const pl=S.plan[sDate]||{};const pb=(S.planB||{})[sDate]||{};let t=`*توزيع فقرات ${dayLabel(sDate)} - الأقوياء بالمسيح*\n`;ORDER.forEach(i=>{const s=SLOTS[i];const x=S.servants.find(y=>y.id===pl[i]);const q=S.servants.find(z=>z.id===pb[i]);t+=`\n${s}: ${x?x.name:'-'}${q?' + '+q.name:''}`});location.href='https://wa.me/?text='+encodeURIComponent(t)}
 function servantForm(id){
  setTitle(id?'تعديل خادم':'خادم جديد');
  const m=id?S.servants.find(x=>x.id===id):{name:'',phone:'',role:''};
