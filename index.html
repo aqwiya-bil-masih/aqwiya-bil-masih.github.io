@@ -400,6 +400,7 @@ function delH(i){S.hymns.splice(i,1);save();hymns()}
 const SLOTS=['العظة','الصلاة','الترانيم','الألعاب (١)','الألعاب (٢)','مراجعة على أمثال المسيح','مراجعة على معجزات المسيح','فقرة حوار مفتوح','فقرة أسئلة','فقرة طقسية','لعبة سؤال جوه بالونة','فقرات ترفيهية حلوة','مسئول اليوم'];
 const ORDER=[1,2,5,6,7,0,9,10,3,4,12];
 const SLOTD=['','','','','','','','','','','','',''];
+const SLOTM={0:'١٥ دقيقة',1:'١٠ دقايق',2:'١٥ دقيقة',3:'٢٠ دقيقة',4:'٢٠ دقيقة',5:'١٠ دقايق',6:'١٠ دقايق',7:'١٠ دقايق',8:'١٠ دقايق',9:'١٠ دقايق',10:'١٠ دقايق',11:'',12:'—'};
 let sTab='plan',sDate=null;
 function allSundays(){const o=[];const d=new Date('2026-12-06T00:00:00');for(let i=0;i<52;i++){o.push(fmt(d));d.setDate(d.getDate()+7)}return o}
 function sdates(){const a=allSundays();const n=fmt(nextSunday());return a.filter(x=>x>=fmt(new Date(Date.now()-3*864e5)))}
@@ -420,7 +421,7 @@ function servants(){
   h+=chips();const pl=S.plan[sDate]||{};const wk=SERIES.weeks.find(w=>w.date===sDate);
   h+=`<div class="card"><b>${dayLabel(sDate)}</b>${wk?` - ${wk.icon} ${wk.name}`:''}</div>`;
   if(!S.servants.length)h+='<div class="card">ضيف الخدام الأول من تبويب «الخدام».</div>';
-  else h+=ORDER.map(i=>[SLOTS[i],i]).map(([s,i])=>`<div class="card"><label>${s}</label><div class="sm">${SLOTD[i]}</div><select onchange="setPlan('${i}',this.value)"><option value="">-- اختار خادم --</option>${S.servants.map(x=>`<option value="${x.id}" ${pl[i]===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>`).join('')+'<button class="btn gray" onclick="sharePlan()">📤 ابعت التوزيع واتساب</button>';
+  else h+=ORDER.map(i=>[SLOTS[i],i]).map(([s,i])=>`<div class="card"><label>${s}</label><div class="sm">${SLOTD[i]||SLOTM[i]||''}</div><select onchange="setPlan('${i}',this.value)"><option value="">-- اختار خادم --</option>${S.servants.map(x=>`<option value="${x.id}" ${pl[i]===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>`).join('')+'<button class="btn gray" onclick="sharePlan()">📤 ابعت التوزيع واتساب</button>';
  }
  $('#app').innerHTML=h;
 }
