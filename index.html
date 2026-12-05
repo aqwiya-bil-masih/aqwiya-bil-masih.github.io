@@ -328,7 +328,7 @@ function weekView(w){
  `<h3>📜 الآية</h3><div class="verse">${w.verse}</div>
  <div class="card"><b>🗣️ فكرة العظة:</b> لسه هتتحدد وتتضاف هنا.</div>
  <details class="card"><summary style="font-weight:800;font-size:20px">📦 محتوى قديم من خطة «مين مستني مين؟» (مش مربوط بموضوع الأسبوع ده)</summary><div class="key">${w.key}</div><h3>🙌 حركة الجملة</h3><div class="card">${w.gest}</div><h3>📖 القصة</h3><div class="card story">${w.story.map(p=>`<p>${p}</p>`).join('')}</div>${w.serm?`<h3>🗣️ العظة</h3><div class="card"><ol>${li(w.serm)}</ol></div>`:''}<h3>💡 الدرس</h3><div class="card">${w.lesson}</div><h3>❓ أسئلة</h3><div class="card"><ol>${li(w.qs)}</ol></div></details>
- <details class="card"><summary style="font-weight:800;font-size:22px">🕓 ترتيب الاجتماع</summary><ol>${li(SERIES.flow)}</ol></details><h3>🎲 اللعبة</h3>${gm(w.games)}
+ <details class="card"><summary style="font-weight:800;font-size:22px">🕓 ترتيب الاجتماع</summary><ol>${li(SERIES.flow)}</ol></details>${TOPIC[w.date]?`<div class="card"><b>🕯️ موضوع الفقرة الطقسية:</b> ${TOPIC[w.date]}</div>`:''}<h3>🎲 اللعبة</h3>${gm(w.games)}
  <h3>🎨🎁 النشاط الفني والمفاجأة</h3>${gm(w.fun)}
  <h3>🎶 الترنيمة</h3><div class="card">${w.hymn}</div>${w.prayer?`<h3>🙏 الصلاة</h3><div class="card">${w.prayer}</div>`:''}${w.closing?`<h3>🏅 التكريم والختام</h3><div class="card">${w.closing}</div>`:''}
  <h3>📝 ملاحظة للخادم</h3><div class="card">${w.tips}</div>
@@ -406,6 +406,7 @@ const SLOTS=['العظة','الصلاة','الترانيم','الألعاب (١)
 const ORDER=[1,2,5,6,7,0,9,10,3,4,12];
 const SLOTD=['','','','','','','','','','','','',''];
 const SLOTM={0:'١٥ دقيقة',1:'١٠ دقايق',2:'١٥ دقيقة',3:'٢٠ دقيقة',4:'٢٠ دقيقة',5:'١٠ دقايق',6:'١٠ دقايق',7:'١٠ دقايق',8:'١٠ دقايق',9:'١٠ دقايق',10:'١٠ دقايق',11:'',12:'—'};
+const TOPIC={'2026-12-06':'رموز العذراء في العهد القديم','2026-12-13':'تكملة رموز العذراء','2026-12-20':'أشكال الكنيسة','2026-12-27':'أواني المذبح'};
 let sTab='plan',sDate=null;
 function allSundays(){const o=[];const d=new Date('2026-12-06T00:00:00');for(let i=0;i<52;i++){o.push(fmt(d));d.setDate(d.getDate()+7)}return o}
 function sdates(){const a=allSundays();const n=fmt(nextSunday());return a.filter(x=>x>=fmt(new Date(Date.now()-3*864e5)))}
@@ -426,7 +427,7 @@ function servants(){
   h+=chips();const pl=S.plan[sDate]||{};const wk=SERIES.weeks.find(w=>w.date===sDate);
   h+=`<div class="card"><b>${dayLabel(sDate)}</b>${wk?` - ${wk.icon} ${wk.name}`:''}</div>`;
   if(!S.servants.length)h+='<div class="card">ضيف الخدام الأول من تبويب «الخدام».</div>';
-  else{const pb=(S.planB||{})[sDate]||{};h+=ORDER.map(i=>[SLOTS[i],i]).map(([s,i])=>`<div class="card"><label>${s}</label><div class="sm">${SLOTD[i]||SLOTM[i]||''}</div><select onchange="setPlan('${i}',this.value)"><option value="">-- اختار خادم --</option>${S.servants.map(x=>`<option value="${x.id}" ${pl[i]===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><select onchange="setPlanB('${i}',this.value)"><option value="">-- خادم إضافي (اختياري) --</option>${S.servants.map(x=>`<option value="${x.id}" ${pb[i]===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>`).join('')+'<button class="btn gray" onclick="sharePlan()">📤 ابعت التوزيع واتساب</button>'}
+  else{const pb=(S.planB||{})[sDate]||{};h+=ORDER.map(i=>[SLOTS[i],i]).map(([s,i])=>`<div class="card"><label>${s}</label><div class="sm">${SLOTD[i]||SLOTM[i]||''}</div>${i===9&&TOPIC[sDate]?`<div class="sm">📌 ${TOPIC[sDate]}</div>`:''}<select onchange="setPlan('${i}',this.value)"><option value="">-- اختار خادم --</option>${S.servants.map(x=>`<option value="${x.id}" ${pl[i]===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select><select onchange="setPlanB('${i}',this.value)"><option value="">-- خادم إضافي (اختياري) --</option>${S.servants.map(x=>`<option value="${x.id}" ${pb[i]===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>`).join('')+'<button class="btn gray" onclick="sharePlan()">📤 ابعت التوزيع واتساب</button>'}
  }
  $('#app').innerHTML=h;
 }
