@@ -394,7 +394,8 @@ function hymns(){
 }
 function addH(){const n=$('#hn').value.trim();if(!n){toast('اكتب اسم الترنيمة');return}S.hymns.push({n,l:$('#hl').value.trim()});save();toast('اتضافت ✅');hymns()}
 function delH(i){S.hymns.splice(i,1);save();hymns()}
-const SLOTS=['العظة (الواعظ)','الصلاة','الترانيم','الألعاب (١)','الألعاب (٢)','مراجعة على أمثال المسيح','مراجعة على معجزات المسيح','فقرة حوار مفتوح','فقرة أسئلة','فقرة طقسية','لعبة سؤال جوه بالونة','فقرات ترفيهية حلوة'];
+const SLOTS=['العظة','الصلاة','الترانيم','الألعاب (١)','الألعاب (٢)','مراجعة على أمثال المسيح','مراجعة على معجزات المسيح','فقرة حوار مفتوح','فقرة أسئلة','فقرة طقسية','لعبة سؤال جوه بالونة','فقرات ترفيهية حلوة'];
+const HIDE=[8,11];
 const SLOTD=['','صلاة قصيرة بصوت واحد وببطء','ترنيمة أو اتنين بحركات بسيطة','لعبة جماعية وإحنا قاعدين','لعبة جماعية وإحنا قاعدين','مرة واحدة في السلسلة (أسبوع ١٣/١٢)','مرة واحدة في السلسلة (أسبوع ٢٠/١٢)','سؤال سهل والكل يرد بكلمة أو إشارة','أسئلة قصيرة وأي إجابة مقبولة','المحتوى تحدده الخدمة وأبونا','بالونة فيها أسئلة والمخدومين يفرقعوها ويجاوبوا','موسيقى وتصفيق أو مفاجأة صغيرة'];
 let sTab='plan',sDate=null;
 function allSundays(){const o=[];const d=new Date('2026-12-06T00:00:00');for(let i=0;i<52;i++){o.push(fmt(d));d.setDate(d.getDate()+7)}return o}
@@ -416,13 +417,13 @@ function servants(){
   h+=chips();const pl=S.plan[sDate]||{};const wk=SERIES.weeks.find(w=>w.date===sDate);
   h+=`<div class="card"><b>${dayLabel(sDate)}</b>${wk?` - ${wk.icon} ${wk.name}`:''}</div>`;
   if(!S.servants.length)h+='<div class="card">ضيف الخدام الأول من تبويب «الخدام».</div>';
-  else h+=SLOTS.map((s,i)=>`<div class="card"><label>${s}</label><div class="sm">${SLOTD[i]}</div><select onchange="setPlan('${i}',this.value)"><option value="">-- اختار خادم --</option>${S.servants.map(x=>`<option value="${x.id}" ${pl[i]===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>`).join('')+'<button class="btn gray" onclick="sharePlan()">📤 ابعت التوزيع واتساب</button>';
+  else h+=SLOTS.map((s,i)=>HIDE.includes(i)?'':`<div class="card"><label>${s}</label><div class="sm">${SLOTD[i]}</div><select onchange="setPlan('${i}',this.value)"><option value="">-- اختار خادم --</option>${S.servants.map(x=>`<option value="${x.id}" ${pl[i]===x.id?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>`).join('')+'<button class="btn gray" onclick="sharePlan()">📤 ابعت التوزيع واتساب</button>';
  }
  $('#app').innerHTML=h;
 }
 function stog(id){const r=S.satt[sDate]=S.satt[sDate]||{};r[id]=r[id]==='p'?'a':r[id]==='a'?undefined:'p';if(!r[id])delete r[id];save();render()}
 function setPlan(i,v){const p=S.plan[sDate]=S.plan[sDate]||{};if(v)p[i]=v;else delete p[i];save()}
-function sharePlan(){const pl=S.plan[sDate]||{};let t=`*توزيع فقرات ${dayLabel(sDate)} - الأقوياء بالمسيح*\n`;SLOTS.forEach((s,i)=>{const x=S.servants.find(y=>y.id===pl[i]);t+=`\n${s}: ${x?x.name:'-'}`});location.href='https://wa.me/?text='+encodeURIComponent(t)}
+function sharePlan(){const pl=S.plan[sDate]||{};let t=`*توزيع فقرات ${dayLabel(sDate)} - الأقوياء بالمسيح*\n`;SLOTS.forEach((s,i)=>{if(HIDE.includes(i))return;const x=S.servants.find(y=>y.id===pl[i]);t+=`\n${s}: ${x?x.name:'-'}`});location.href='https://wa.me/?text='+encodeURIComponent(t)}
 function servantForm(id){
  setTitle(id?'تعديل خادم':'خادم جديد');
  const m=id?S.servants.find(x=>x.id===id):{name:'',phone:'',role:''};
