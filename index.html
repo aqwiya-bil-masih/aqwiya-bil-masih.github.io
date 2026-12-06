@@ -337,10 +337,10 @@ function weekDraft(i){
  const w=SERIES.weeks[i];const d=w.date;
  const pl=S.plan[d]||{};const pb=(S.planB||{})[d]||{};
  const nm=id=>{const f=S.servants.find(x=>x.id===id);return f?f.name:''};
- const one=k=>[nm(pl[k]),nm(pb[k])].filter(Boolean).join(' + ');
- const games=[nm(pl[3]),nm(pb[3]),nm(pl[4]),nm(pb[4])].filter(Boolean).join(' + ');
- const rows=[['الصلاة',one(1)],['الترانيم',one(2)],['فقرة طقسية',[TOPIC[d]||'',one(9)].filter(Boolean).join(' - ')],['لعبة سؤال جوّه بالونات',one(10)],['العظة',[w.name,one(0)].filter(Boolean).join(' - ')],['الألعاب',games]];
- return `*${w.icon} ${w.name}* - ${w.dl}\n${w.verse}\n\n`+rows.filter(r=>r[1]).map(r=>`• ${r[0]}: ${r[1]}`).join('\n');
+ const has=k=>k===3?(!!(pl[3]||pl[4]||pb[3]||pb[4])):!!(pl[k]||pb[k]);
+ const who=k=>k===3?[nm(pl[3]),nm(pb[3]),nm(pl[4]),nm(pb[4])].filter(Boolean).join(' + '):[nm(pl[k]),nm(pb[k])].filter(Boolean).join(' + ');
+ const rows=SEGORD.filter(has).map(k=>[SEGN[k],(k===9&&TOPIC[d])?[TOPIC[d],who(k)].filter(Boolean).join(' - '):(k===0?[w.name,who(k)].filter(Boolean).join(' - '):who(k))]);
+ return `*${w.icon} ${w.name}* - ${w.dl}\n${w.verse}\n\n`+rows.map(r=>`• ${r[0]}: ${r[1]}`).join('\n');
 }
 function shareWeek(i){location.href='https://wa.me/?text='+encodeURIComponent(weekDraft(i))}
 function program(){
@@ -416,13 +416,12 @@ const SEGN={0:'العظة',1:'الصلاة',2:'الترانيم',3:'الألعا
 const SEGD={0:15,1:10,2:15,3:20,5:10,6:10,7:10,9:10,10:10};
 const DUR={10:'١٠ دقايق',15:'١٥ دقيقة',20:'٢٠ دقيقة'};
 const SEGORD=[1,2,5,6,7,0,9,10,3];
-const SEGORD1=[1,2,9,10,0,3];
 function clock(mins){let h=Math.floor(mins/60);const mi=mins%60;if(h>12)h-=12;return AR(h)+':'+AR(mi<10?'0'+mi:mi)}
 function weekProgram(w){
  const d=w.date;const pl=S.plan[d]||{};const pb=(S.planB||{})[d]||{};
  const nm=id=>{const f=S.servants.find(x=>x.id===id);return f?f.name:''};
  const has=k=>k===3?(!!(pl[3]||pl[4]||pb[3]||pb[4])):!!(pl[k]||pb[k]);
- const order=(d==='2026-12-06')?SEGORD1:SEGORD;
+ const order=SEGORD;
  const rows=[];let t=16*60;
  order.forEach(k=>{if(!has(k))return;
   const who=(k===3)?[nm(pl[3]),nm(pb[3]),nm(pl[4]),nm(pb[4])].filter(Boolean).join(' + '):[nm(pl[k]),nm(pb[k])].filter(Boolean).join(' + ');
