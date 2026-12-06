@@ -293,7 +293,7 @@ function home(){
  const p=S.members.length;
  $('#app').innerHTML=`
  <div class="card hero"><div class="big">✝️❤️</div><h2>الأقوياء بالمسيح</h2><div>كنيسة القديس مارمرقس الرسول - دير ابوحنس</div>
- <div style="margin-top:8px;font-size:22px">الاجتماع كل أحد الساعة ٤ م</div></div>
+ <div style="margin-top:8px;font-size:22px">الاجتماع كل أحد الساعة ٣:٠٠ م</div></div>
  <div class="card"><b>الاجتماع الجاي:</b> ${dayLabel(iso)} ${days===0?'<span class="pill">النهارده!</span>':'<span class="pill">بعد '+AR(days)+' يوم</span>'}
  ${wk?`<div style="margin-top:8px" class="big-txt">${wk.icon} ${wk.name}</div><button class="btn gold" onclick="go('series',${wk.n-1})">افتح خطة الأسبوع</button>`:''}</div>
  <div class="grid">
@@ -484,7 +484,7 @@ function more(){
  <label>لصق نسخة احتياطية للاسترجاع</label><textarea id="imp" rows="3"></textarea>
  <button class="btn gold" onclick="importD()">⬇️ استرجاع</button></div>
  <div class="card"><h3>تقرير الحضور</h3><button class="btn gray" onclick="report()">📊 ابعت التقرير واتساب</button></div>
- <div class="card"><h3>عن التطبيق</h3>الأقوياء بالمسيح - كنيسة القديس مارمرقس الرسول - دير ابوحنس.<br>الاجتماع كل أحد الساعة ٤ م.</div>`;
+ <div class="card"><h3>عن التطبيق</h3>الأقوياء بالمسيح - كنيسة القديس مارمرقس الرسول - دير ابوحنس.<br>الاجتماع كل أحد الساعة ٣:٠٠ م.</div>`;
 }
 function exportD(){const t=JSON.stringify(S);(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('اتنسخت ✅')).catch(()=>{$('#imp').value=t;$('#imp').select();toast('انسخ النص اللي في الخانة')})}
 function shareD(){location.href='https://wa.me/?text='+encodeURIComponent(JSON.stringify(S))}
