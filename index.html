@@ -326,7 +326,7 @@ function weekView(w){
  const gm=a=>a.map(g=>`<details open><summary>${g.t}</summary><p>${g.d}</p></details>`).join('');
  $('#app').innerHTML=weekCard(w)+
  `<h3>📜 الآية</h3><div class="verse">${w.verse}</div>
- <div class="card"><b>🗣️ فكرة العظة:</b> لسه هتتحدد وتتضاف هنا.</div>
+ <div class="card"><b>🗣️ فكرة العظة:</b> ${w.name}</div>
  <details class="card"><summary style="font-weight:800;font-size:20px">📦 محتوى قديم من خطة «مين مستني مين؟» (مش مربوط بموضوع الأسبوع ده)</summary><div class="key">${w.key}</div><h3>🙌 حركة الجملة</h3><div class="card">${w.gest}</div><h3>📖 القصة</h3><div class="card story">${w.story.map(p=>`<p>${p}</p>`).join('')}</div>${w.serm?`<h3>🗣️ العظة</h3><div class="card"><ol>${li(w.serm)}</ol></div>`:''}<h3>💡 الدرس</h3><div class="card">${w.lesson}</div><h3>❓ أسئلة</h3><div class="card"><ol>${li(w.qs)}</ol></div></details>
  <details class="card"><summary style="font-weight:800;font-size:22px">🕓 ترتيب الاجتماع</summary><ol>${li(SERIES.flow)}</ol></details>${TOPIC[w.date]?`<div class="card"><b>🕯️ موضوع الفقرة الطقسية:</b> ${TOPIC[w.date]}</div>`:''}<h3>🎲 اللعبة</h3>${gm(w.games)}
  <h3>🎨🎁 النشاط الفني والمفاجأة</h3>${gm(w.fun)}
@@ -336,8 +336,16 @@ function weekView(w){
  <button class="btn gold" onclick="go('att','${w.date}')">✅ سجّل حضور ${w.dl}</button>
  <button class="btn gray" onclick="shareWeek(${w.n-1})">📤 ابعت الخطة واتساب</button>`;
 }
-function shareWeek(i){const w=SERIES.weeks[i];const t=`*${w.icon} ${w.name}* - ${w.dl}\nالآية: ${w.verse}\n\nألعاب:\n${w.games.map(g=>'• '+g.t+': '+g.d).join('\n')}\n\nفقرات:\n${w.fun.map(g=>'• '+g.t+': '+g.d).join('\n')}`;
- location.href='https://wa.me/?text='+encodeURIComponent(t)}
+function weekDraft(i){
+ const w=SERIES.weeks[i];const d=w.date;
+ const pl=S.plan[d]||{};const pb=(S.planB||{})[d]||{};
+ const nm=id=>{const f=S.servants.find(x=>x.id===id);return f?f.name:''};
+ const one=k=>[nm(pl[k]),nm(pb[k])].filter(Boolean).join(' + ');
+ const games=[nm(pl[3]),nm(pb[3]),nm(pl[4]),nm(pb[4])].filter(Boolean).join(' + ');
+ const rows=[['الصلاة',one(1)],['الترانيم',one(2)],['فقرة طقسية',[TOPIC[d]||'',one(9)].filter(Boolean).join(' - ')],['لعبة سؤال جوّه بالونات',one(10)],['العظة',[w.name,one(0)].filter(Boolean).join(' - ')],['الألعاب',games]];
+ return `*${w.icon} ${w.name}* - ${w.dl}\n${w.verse}\n\n`+rows.filter(r=>r[1]).map(r=>`• ${r[0]}: ${r[1]}`).join('\n');
+}
+function shareWeek(i){location.href='https://wa.me/?text='+encodeURIComponent(weekDraft(i))}
 function program(){
  setTitle('برنامج الاجتماع');
  $('#app').innerHTML=`<div class="card"><b>كل أحد الساعة ٤ م</b> (١١٠ دقيقة، من ٤:٠٠ لحد ٥:٥٠)</div><div class="card">`+PROGRAM.map(p=>`<div class="tl"><b>${p[0]}</b><div><b style="color:#222;min-width:0">${p[1]}</b><div class="sm">${p[2]}</div></div></div>`).join('')+`</div>
