@@ -54,7 +54,7 @@ summary{font-size:23px;font-weight:800;color:#1b5e59}
 <button class="btn gold" id="upd" onclick="refreshApp()" style="max-width:720px;margin:10px auto 0;width:calc(100% - 28px)">🔄 اضغط للتحديث</button><main id="app"></main>
 <nav id="nav"></nav><div id="toast"></div>
 <script>
-const PROGRAM=[["٤:٠٠","الصلاة","١٠ دقايق"],["٤:١٠","الترانيم","١٥ دقيقة"],["٤:٢٥","مراجعة على أمثال المسيح","١٠ دقايق (مرة واحدة في السلسلة)"],["٤:٣٥","مراجعة على معجزات المسيح","١٠ دقايق (مرة واحدة في السلسلة)"],["٤:٤٥","فقرة حوار مفتوح","١٠ دقايق"],["٤:٥٥","العظة","١٥ دقيقة"],["٥:١٠","فقرة طقسية","١٠ دقايق"],["٥:٢٠","لعبة سؤال جوه بالونة","١٠ دقايق"],["٥:٣٠","الألعاب","٢٠ دقيقة"]];
+const PROGRAM=[["٣:٠٠","الصلاة","١٠ دقايق"],["٣:١٠","الترانيم","١٥ دقيقة"],["٣:٢٥","مراجعة على أمثال المسيح","١٠ دقايق (مرة واحدة في السلسلة)"],["٣:٣٥","مراجعة على معجزات المسيح","١٠ دقايق (مرة واحدة في السلسلة)"],["٣:٤٥","فقرة حوار مفتوح","١٠ دقايق"],["٣:٥٥","العظة","١٥ دقيقة"],["٤:١٠","فقرة طقسية","١٠ دقايق"],["٤:٢٠","لعبة سؤال جوه بالونة","١٠ دقايق"],["٤:٣٠","الألعاب","٢٠ دقيقة"]];
 const SERIES={title:"رحلة للمزود",sub:"٤ اجتماعات استعدادًا لعيد الميلاد",slogan:"🐑⭐ رحلة لحد المزود ❤️",
 flow:["استقبال المخدومين بالاسم","فقرة ترحيب وفرحة","لعبة جماعية","العظة (قصة قصيرة)","ترنيم وصلاة","ورشة أو نشاط إبداعي","فقرة مفاجأة","تكريم وختام"],
 weeks:[
@@ -345,7 +345,7 @@ function weekDraft(i){
 function shareWeek(i){location.href='https://wa.me/?text='+encodeURIComponent(weekDraft(i))}
 function program(){
  setTitle('برنامج الاجتماع');
- $('#app').innerHTML=`<div class="card"><b>كل أحد الساعة ٤ م</b> (١١٠ دقيقة، من ٤:٠٠ لحد ٥:٥٠)</div><div class="card">`+PROGRAM.map(p=>`<div class="tl"><b>${p[0]}</b><div><b style="color:#222;min-width:0">${p[1]}</b><div class="sm">${p[2]}</div></div></div>`).join('')+`</div>
+ $('#app').innerHTML=`<div class="card"><b>كل أحد الساعة ٣:٠٠ م</b> (١١٠ دقيقة، من ٣:٠٠ لحد ٤:٥٠)</div><div class="card">`+PROGRAM.map(p=>`<div class="tl"><b>${p[0]}</b><div><b style="color:#222;min-width:0">${p[1]}</b><div class="sm">${p[2]}</div></div></div>`).join('')+`</div>
  <div class="card"><h3>نصايح لكل الاجتماعات</h3><ul><li>كلام قليل وصور كبيرة وصوت واضح.</li><li>كل واحد له دور، وكل واحد بنقوله اسمه.</li><li>الألعاب كلها بتتعمل وإحنا قاعدين، وكل واحد حسب قدرته.</li><li>نشجع ونصفق لكل محاولة.</li><li>خادم مع كل مخدوم محتاج مساعدة.</li></ul></div>`;
 }
 function games(){
@@ -422,21 +422,21 @@ function weekProgram(w){
  const nm=id=>{const f=S.servants.find(x=>x.id===id);return f?f.name:''};
  const has=k=>k===3?(!!(pl[3]||pl[4]||pb[3]||pb[4])):!!(pl[k]||pb[k]);
  const order=SEGORD;
- const rows=[];let t=16*60;
+ const rows=[];let t=15*60;
  order.forEach(k=>{if(!has(k))return;
   const who=(k===3)?[nm(pl[3]),nm(pb[3]),nm(pl[4]),nm(pb[4])].filter(Boolean).join(' + '):[nm(pl[k]),nm(pb[k])].filter(Boolean).join(' + ');
   const note=(k===9&&TOPIC[d])?[TOPIC[d],who].filter(Boolean).join(' - '):who;
   rows.push({t:clock(t),n:SEGN[k],d:DUR[SEGD[k]],note:note});
   t+=SEGD[k];
  });
- return {rows:rows,total:t-16*60,end:clock(t)};
+ return {rows:rows,total:t-15*60,end:clock(t)};
 }
 function weekProgHTML(w){
  const P=weekProgram(w);
  if(!P.rows.length)return '';
  return '<details class="card" open><summary style="font-weight:800;font-size:22px">🕓 ترتيب الاجتماع (البرنامج المعتمد)</summary><div class="card">'+
   P.rows.map(r=>`<div class="tl"><b>${r.t}</b><div><b style="color:#222;min-width:0">${r.n}</b><div class="sm">${r.d}${r.note?' - '+r.note:''}</div></div></div>`).join('')+
-  `<div class="sm" style="margin-top:10px;font-weight:700">المجموع: ${AR(P.total)} دقيقة — يبدأ ٤:٠٠ وينتهي ${P.end}</div></div></details>`;
+  `<div class="sm" style="margin-top:10px;font-weight:700">المجموع: ${AR(P.total)} دقيقة — يبدأ ٣:٠٠ وينتهي ${P.end}</div></div></details>`;
 }
 let sTab='plan',sDate=null;
 function allSundays(){const o=[];const d=new Date('2026-12-06T00:00:00');for(let i=0;i<52;i++){o.push(fmt(d));d.setDate(d.getDate()+7)}return o}
