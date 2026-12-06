@@ -328,7 +328,7 @@ function weekView(w){
  `<h3>📜 الآية</h3><div class="verse">${w.verse}</div>
  <div class="card"><b>🗣️ فكرة العظة:</b> ${w.name}</div>
  <details class="card"><summary style="font-weight:800;font-size:20px">📦 محتوى قديم من خطة «مين مستني مين؟» (مش مربوط بموضوع الأسبوع ده)</summary><div class="key">${w.key}</div><h3>🙌 حركة الجملة</h3><div class="card">${w.gest}</div><h3>📖 القصة</h3><div class="card story">${w.story.map(p=>`<p>${p}</p>`).join('')}</div>${w.serm?`<h3>🗣️ العظة</h3><div class="card"><ol>${li(w.serm)}</ol></div>`:''}<h3>💡 الدرس</h3><div class="card">${w.lesson}</div><h3>❓ أسئلة</h3><div class="card"><ol>${li(w.qs)}</ol></div><h3>🎲 اللعبة</h3>${gm(w.games)}<h3>🎨🎁 النشاط الفني والمفاجأة</h3>${gm(w.fun)}<h3>🎶 الترنيمة</h3><div class="card">${w.hymn}</div>${w.prayer?`<h3>🙏 الصلاة</h3><div class="card">${w.prayer}</div>`:''}${w.closing?`<h3>🏅 التكريم والختام</h3><div class="card">${w.closing}</div>`:''}<h3>📝 ملاحظة للخادم</h3><div class="card">${w.tips}</div><h3>🕓 ترتيب الاجتماع (الخطة القديمة)</h3><div class="card"><ol>${li(SERIES.flow)}</ol></div></details>
- ${TOPIC[w.date]?`<div class="card"><b>🕯️ موضوع الفقرة الطقسية:</b> ${TOPIC[w.date]}</div>`:''}
+ ${weekProgHTML(w)}${TOPIC[w.date]?`<div class="card"><b>🕯️ موضوع الفقرة الطقسية:</b> ${TOPIC[w.date]}</div>`:''}
  <div class="row"><button class="btn gray" onclick="go('series',${(w.n+2)%4})">⬅️ السابق</button><button class="btn" onclick="go('series',${w.n%4})">التالي ➡️</button></div>
  <button class="btn gold" onclick="go('att','${w.date}')">✅ سجّل حضور ${w.dl}</button>
  <button class="btn gray" onclick="shareWeek(${w.n-1})">📤 ابعت الخطة واتساب</button>`;
@@ -412,6 +412,33 @@ const ORDER=[1,2,5,6,7,0,9,10,3,4,12];
 const SLOTD=['','','','','','','','','','','','',''];
 const SLOTM={0:'١٥ دقيقة',1:'١٠ دقايق',2:'١٥ دقيقة',3:'٢٠ دقيقة',4:'٢٠ دقيقة',5:'١٠ دقايق',6:'١٠ دقايق',7:'١٠ دقايق',8:'١٠ دقايق',9:'١٠ دقايق',10:'١٠ دقايق',11:'',12:'—'};
 const TOPIC={'2026-12-06':'رموز العذراء في العهد القديم','2026-12-13':'تكملة رموز العذراء','2026-12-20':'أشكال الكنيسة','2026-12-27':'أواني المذبح'};
+const SEGN={0:'العظة',1:'الصلاة',2:'الترانيم',3:'الألعاب',5:'مراجعة على أمثال المسيح',6:'مراجعة على معجزات المسيح',7:'فقرة حوار مفتوح',9:'فقرة طقسية',10:'لعبة سؤال جوّه بالونات'};
+const SEGD={0:15,1:10,2:15,3:20,5:10,6:10,7:10,9:10,10:10};
+const DUR={10:'١٠ دقايق',15:'١٥ دقيقة',20:'٢٠ دقيقة'};
+const SEGORD=[1,2,5,6,7,0,9,10,3];
+const SEGORD1=[1,2,9,10,0,3];
+function clock(mins){const h=Math.floor(mins/60),mi=mins%60;return AR(h)+':'+AR(mi<10?'0'+mi:mi)}
+function weekProgram(w){
+ const d=w.date;const pl=S.plan[d]||{};const pb=(S.planB||{})[d]||{};
+ const nm=id=>{const f=S.servants.find(x=>x.id===id);return f?f.name:''};
+ const has=k=>k===3?(!!(pl[3]||pl[4]||pb[3]||pb[4])):!!(pl[k]||pb[k]);
+ const order=(d==='2026-12-06')?SEGORD1:SEGORD;
+ const rows=[];let t=16*60;
+ order.forEach(k=>{if(!has(k))return;
+  const who=(k===3)?[nm(pl[3]),nm(pb[3]),nm(pl[4]),nm(pb[4])].filter(Boolean).join(' + '):[nm(pl[k]),nm(pb[k])].filter(Boolean).join(' + ');
+  const note=(k===9&&TOPIC[d])?[TOPIC[d],who].filter(Boolean).join(' - '):who;
+  rows.push({t:clock(t),n:SEGN[k],d:DUR[SEGD[k]],note:note});
+  t+=SEGD[k];
+ });
+ return {rows:rows,total:t-16*60,end:clock(t)};
+}
+function weekProgHTML(w){
+ const P=weekProgram(w);
+ if(!P.rows.length)return '';
+ return '<details class="card" open><summary style="font-weight:800;font-size:22px">🕓 ترتيب الاجتماع (البرنامج المعتمد)</summary><div class="card">'+
+  P.rows.map(r=>`<div class="tl"><b>${r.t}</b><div><b style="color:#222;min-width:0">${r.n}</b><div class="sm">${r.d}${r.note?' - '+r.note:''}</div></div></div>`).join('')+
+  `<div class="sm" style="margin-top:10px;font-weight:700">المجموع: ${AR(P.total)} دقيقة — يبدأ ٤:٠٠ وينتهي ${P.end}</div></div></details>`;
+}
 let sTab='plan',sDate=null;
 function allSundays(){const o=[];const d=new Date('2026-12-06T00:00:00');for(let i=0;i<52;i++){o.push(fmt(d));d.setDate(d.getDate()+7)}return o}
 function sdates(){const a=allSundays();const n=fmt(nextSunday());return a.filter(x=>x>=fmt(new Date(Date.now()-3*864e5)))}
