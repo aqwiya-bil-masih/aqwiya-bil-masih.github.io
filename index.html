@@ -30,6 +30,15 @@ label{font-weight:700;font-size:18px;color:#555}
 .att .nm{flex:1;font-size:23px;font-weight:700}
 .att .st{font-size:34px}
 .att.p{border-color:#2e9e5b;background:#eafaf0}.att.a{border-color:#c0392b;background:#fdeceb}
+.mxwrap{overflow-x:auto}
+table.mx{width:100%;border-collapse:collapse;font-size:19px}
+table.mx th,table.mx td{border:1px solid #d8d2c4;padding:8px 4px;text-align:center}
+table.mx th{background:#1b7f79;color:#fff;font-size:16px;line-height:1.25;font-weight:700}
+table.mx td.nm{text-align:right;font-weight:700;font-size:19px;padding-right:8px;min-width:130px}
+table.mx td.nm .sm{display:block;font-weight:400;font-size:14px;color:#777}
+table.mx td.c{font-size:26px;cursor:pointer;width:64px}
+table.mx td.c.p{background:#eafaf0}table.mx td.c.a{background:#fdeceb}
+table.mx td.tot{font-weight:700;color:#1b5e59;font-size:17px;width:66px}
 .dates{display:flex;gap:8px;overflow-x:auto;padding:4px 0}
 .dates button{flex:none;border:2px solid #1b7f79;background:#fff;border-radius:16px;padding:10px 14px;font-size:19px;font-weight:700;color:#1b7f79;font-family:inherit}
 .dates button.on{background:#1b7f79;color:#fff}
@@ -446,11 +455,17 @@ function servants(){
  if(sub&&sub.edit!=null)return servantForm(sub.edit);
  setTitle('ركن الخدام');
  if(!sDate){const l=sdates();sDate=l.length?l[0]:allSundays()[0]}
- const tabs=[['plan','📋 توزيع الفقرات'],['att','✅ حضور الخدام'],['list','👥 الخدام']];
+ const tabs=[['plan','📋 توزيع الفقرات'],['grid','📊 ٣ أسابيع'],['att','✅ حضور الخدام'],['list','👥 الخدام']];
  let h='<div class="dates">'+tabs.map(t=>`<button class="${sTab===t[0]?'on':''}" onclick="sTab='${t[0]}';render()">${t[1]}</button>`).join('')+'</div>';
  const chips=()=>'<div class="dates">'+allSundays().map(d=>`<button class="${d===sDate?'on':''}" onclick="sDate='${d}';render()">${dayLabel(d)}</button>`).join('')+'</div>';
  if(sTab==='list'){
   h+='<button class="btn" onclick="go(\'servants\',{edit:\'\'})">➕ ضيف خادم</button>'+(S.servants.length?S.servants.map(x=>`<div class="card" onclick="go('servants',{edit:'${x.id}'})"><div style="font-size:24px;font-weight:800">${esc(x.name)}</div><div class="sm">${x.role?esc(x.role)+' - ':''}${x.phone?'📞 '+esc(x.phone):''}</div></div>`).join(''):'<div class="card">ضيف الخدام عشان توزع عليهم الفقرات.</div>');
+ }else if(sTab==='grid'){
+  const ds=mxDates();
+  h+='<div class="card"><div class="sm">اضغط على الخانة: ✅ حاضر ← ❌ غايب ← ⬜ بدون. الحضور بيتحفظ على الجهاز، ونفس السجل بيظهر في تبويب «حضور الخدام».</div></div>';
+  h+='<div class="card"><div class="mxwrap"><table class="mx"><thead><tr><th>اسم الخادم</th>'+ds.map(d=>`<th>${dayLabel(d)}</th>`).join('')+'<th>المجموع</th></tr></thead><tbody>';
+  S.servants.forEach(x=>{const rec=d=>S.satt[d]||{};const cells=ds.map(d=>{const v=(rec(d))[x.id];return `<td class="c ${v||''}" onclick="stog2('${x.id}','${d}')">${v==='p'?'✅':v==='a'?'❌':'⬜'}</td>`}).join('');const p=ds.filter(d=>(rec(d))[x.id]==='p').length;h+=`<tr><td class="nm">${esc(x.name)}${x.role?`<span class="sm">${esc(x.role)}</span>`:''}</td>${cells}<td class="tot">${AR(p)}/${AR(ds.length)}</td></tr>`});
+  h+='</tbody></table></div></div>';
  }else if(sTab==='att'){
   h+=chips();const rec=S.satt[sDate]||{};const p=S.servants.filter(x=>rec[x.id]==='p').length;
   h+=`<div class="card stat"><div><b style="color:#2e9e5b">${AR(p)}</b>حاضر</div><div><b style="color:#c0392b">${AR(S.servants.filter(x=>rec[x.id]==='a').length)}</b>غايب</div><div><b>${AR(S.servants.length)}</b>الكل</div></div>`;
@@ -463,6 +478,8 @@ function servants(){
  }
  $('#app').innerHTML=h;
 }
+function mxDates(){const t=fmt(new Date(new Date().setHours(0,0,0,0)));const all=SERIES.weeks.map(w=>w.date);const rest=all.filter(x=>x>=t);return (rest.length?rest:all).slice(0,3)}
+function stog2(id,d){const r=S.satt[d]=S.satt[d]||{};r[id]=r[id]==='p'?'a':r[id]==='a'?undefined:'p';if(!r[id])delete r[id];save();render()}
 function stog(id){const r=S.satt[sDate]=S.satt[sDate]||{};r[id]=r[id]==='p'?'a':r[id]==='a'?undefined:'p';if(!r[id])delete r[id];save();render()}
 function setPlan(i,v){const p=S.plan[sDate]=S.plan[sDate]||{};if(v)p[i]=v;else delete p[i];save()}
 function setPlanB(i,v){S.planB=S.planB||{};const p=S.planB[sDate]=S.planB[sDate]||{};if(v)p[i]=v;else delete p[i];save()}
